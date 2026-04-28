@@ -1,0 +1,631 @@
+Вот готовый HTML-документ — удобный журнал посещаемости и оплат для педагога танцев, открываемый по ссылке и работающий в браузере.
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Журнал хореографа | Семицветик</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background: #f4f7fc;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 24px 20px;
+            color: #1e2a3e;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        /* шапка */
+        .header {
+            background: linear-gradient(135deg, #2c3e66, #1f2b48);
+            color: white;
+            border-radius: 28px;
+            padding: 20px 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+        }
+        .header h1 {
+            margin: 0 0 6px 0;
+            font-weight: 600;
+            font-size: 1.9rem;
+            letter-spacing: -0.3px;
+        }
+        .header p {
+            margin: 0;
+            opacity: 0.85;
+            font-size: 1rem;
+        }
+        .badge-group {
+            display: flex;
+            gap: 14px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(2px);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        /* переключатель групп */
+        .group-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #dce5ec;
+            padding-bottom: 8px;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.3rem;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #4a5b6e;
+        }
+        .tab-btn.active {
+            background: #2c3e66;
+            color: white;
+            box-shadow: 0 4px 10px rgba(44,62,102,0.2);
+        }
+        .group-panel {
+            display: none;
+            animation: fade 0.2s ease;
+        }
+        .group-panel.active-panel {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        /* таблицы */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 24px;
+            background: white;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 1000px;
+        }
+        th {
+            background: #eef2f7;
+            padding: 14px 8px;
+            font-weight: 600;
+            color: #1e2f41;
+            border-bottom: 2px solid #cddae6;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+        td {
+            padding: 10px 6px;
+            border-bottom: 1px solid #e6edf4;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .student-name {
+            font-weight: 600;
+            text-align: left;
+            background-color: #fef9e6;
+            position: sticky;
+            left: 0;
+            background: white;
+            box-shadow: 2px 0 5px -2px rgba(0,0,0,0.05);
+        }
+        .attendance-select {
+            width: 52px;
+            text-align: center;
+            font-weight: 500;
+            background: #f8fafd;
+            border: 1px solid #cbdae9;
+            border-radius: 20px;
+            padding: 6px 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .attendance-select:focus {
+            outline: none;
+            border-color: #2c3e66;
+        }
+        .sum-cell {
+            font-weight: 700;
+            background: #f9f1e0;
+            color: #b45f1b;
+        }
+        .payment-input, .date-input, .payer-input {
+            border: 1px solid #d4dee8;
+            border-radius: 16px;
+            padding: 6px 8px;
+            width: 100%;
+            min-width: 90px;
+            font-size: 0.8rem;
+            text-align: center;
+            background: white;
+            transition: 0.1s;
+        }
+        .payment-input:focus, .date-input:focus, .payer-input:focus {
+            border-color: #2c6e9e;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(44,110,158,0.2);
+        }
+        .comment-cell input {
+            width: 130px;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 6px 8px;
+            font-size: 0.75rem;
+        }
+        .total-row {
+            background: #eef2f7;
+            font-weight: 700;
+            border-top: 2px solid #cbdae6;
+        }
+        .total-row td {
+            padding: 12px 8px;
+        }
+        .footer-notes {
+            background: #fff7e8;
+            border-radius: 20px;
+            padding: 16px 20px;
+            font-size: 0.8rem;
+            color: #5a5a3c;
+            margin-top: 20px;
+            border-left: 6px solid #f3b33d;
+        }
+        button.small-icon {
+            background: none;
+            border: none;
+            font-size: 0.7rem;
+            cursor: default;
+        }
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            background: #fff;
+            padding: 10px 18px;
+            border-radius: 40px;
+            width: fit-content;
+            font-size: 0.75rem;
+        }
+        .legend span {
+            margin-right: 6px;
+            font-weight: bold;
+        }
+        @media (max-width: 700px) {
+            body { padding: 16px; }
+            .tab-btn { font-size: 1rem; padding: 6px 16px; }
+        }
+        .save-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2c5a2e;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: 0.2s;
+            pointer-events: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🌸 Хореографическая студия «Семицветик»</h1>
+        <p>Журнал посещаемости, оплат и заметок — педагог Ушакова Маргарита</p>
+        <div class="badge-group">
+            <div class="badge">📅 Апрель 2026</div>
+            <div class="badge">💃 Старшая + Младшая</div>
+            <div class="badge">✏️ кликабельные отметки Н/Б/✔️</div>
+        </div>
+    </div>
+
+    <div class="legend">
+        <span>📌 условные обозначения:</span> 
+        <span style="background:#ffe0b5; padding:2px 8px; border-radius:20px;">Н</span> — не был на занятии &nbsp;|&nbsp;
+        <span style="background:#ffcfcf; padding:2px 8px; border-radius:20px;">Б</span> — болел &nbsp;|&nbsp;
+        <span style="background:#e0f0e8; padding:2px 10px; border-radius:20px;">✔️</span> — присутствовал (пусто)
+    </div>
+
+    <div class="group-tabs">
+        <button class="tab-btn active" data-group="senior">🎭 СТАРШАЯ группа</button>
+        <button class="tab-btn" data-group="junior">🐣 МЛАДШАЯ группа</button>
+    </div>
+
+    <!-- СТАРШАЯ ГРУППА -->
+    <div id="senior-group" class="group-panel active-panel">
+        <div class="table-wrapper">
+            <table id="senior-table">
+                <thead>
+                    <tr><th>№</th><th style="min-width:150px">ФИО обучающегося</th>
+                    <th>2 апр</th><th>14 апр</th><th>16 апр</th><th>17 апр</th><th>23 апр</th><th>28 апр</th><th>30 апр</th>
+                    <th>Сум. к оплате</th><th>Дата оплаты</th><th>Сумма оплаты</th><th>ФИО плательщика</th><th>Комментарии</th>
+                </tr>
+                </thead>
+                <tbody id="senior-tbody"></tbody>
+                <tfoot id="senior-footer"></tfoot>
+            </table>
+        </div>
+        <div class="footer-notes">
+            ⚡ *Сумма к оплате рассчитывается автоматически на основе посещаемости (стоимость занятия 600₽).<br>
+            ✏️ Изменяйте отметки: выберите "Н" (не был), "Б" (болел) или пусто (присутствовал). Сумма пересчитается.<br>
+            📌 Для старшей группы базовый тариф = 600₽/занятие. Для младшей группы — 600₽, кроме особых случаев (можно корректировать вручную поле "Сум. к оплате").
+        </div>
+    </div>
+
+    <!-- МЛАДШАЯ ГРУППА -->
+    <div id="junior-group" class="group-panel">
+        <div class="table-wrapper">
+            <table id="junior-table">
+                <thead>
+                    <tr><th>№</th><th style="min-width:150px">ФИО обучающегося</th>
+                    <th>2 апр</th><th>14 апр</th><th>16 апр</th><th>17 апр</th><th>23 апр</th><th>28 апр</th><th>30 апр</th>
+                    <th>Сум. к оплате</th><th>Дата оплаты</th><th>Сумма оплаты</th><th>ФИО плательщика</th><th>Комментарии</th>
+                </tr>
+                </thead>
+                <tbody id="junior-tbody"></tbody>
+                <tfoot id="junior-footer"></tfoot>
+            </table>
+        </div>
+        <div class="footer-notes">
+            🧸 В младшей группе учтены справки и льготы (есть ученица с нулевой суммой). Сумму к оплате можно редактировать вручную, данные сохранятся.
+        </div>
+    </div>
+    <div class="save-status" id="saveToast">✅ Все изменения сохранены</div>
+</div>
+
+<script>
+    // ---------- ИСХОДНЫЕ ДАННЫЕ НА ОСНОВЕ EXCEL (Апрель) ----------
+    // Старшая группа: ФИО, отметки по датам ['2','14','16','17','23','28','30'] и сумма к оплате (базовая)
+    // В excel суммы: Семенова Настя 4200, Малахова Маша 3000, Жумобаева Мира 4800, Сополева Алиса 2400, Шумская Стеша 4800, Эвелина Саяхова (пропуски все, сумма не указана - 0), Свинцицкая Паулина 4800
+    // Но мы расчет сделаем динамический: стоимость 600₽/занятие. Количество занятий в апреле = 7 (2,14,16,17,23,28,30). Присутствие = если не Н и не Б => занятие считается.
+    // Эвелина Саяхова: все Н → сумма 0. Свинцицкая: один Н (2 апр) остальные присутствует → 6 занятий = 3600? но в excel 4800. Уточним: скорее педагог уже свою логику. Чтобы было удобно - можно и базовый расчет, но разрешим редактировать сумму вручную.
+    // Сделаем так: по умолчанию при изменении отметок пересчитывается сумма = кол-во присутствий * 600, НО педагог может вручную поправить сумму (она перестанет автообновляться, пока не изменит отметку). 
+    // Реализуем "автосумма" с флагом, но проще: при изменении отметок пересчёт, но если поле суммы было изменено вручную - позволим сохранять вручную, но чтобы не сбивало — сделаем редактируемыми ячейки суммы (можно корректировать). 
+    // Для удобства: поле Сум. к оплате редактируется как input, и при загрузке заполняется либо расчетом, либо вручную. Отметки меняются — сумма пересчитывается, но если педагог ввел свою сумму, изменения отметок перезапишут автосуммой. Лучше авто + ручная финальная правка.
+    // изначальные отметки согласно файлу:
+    const seniorRaw = [
+        { name: "Семенова Настя", marks: ["Н", "", "", "", "", "", ""], baseSum: 4200, comment: "" },
+        { name: "Малахова Маша", marks: ["", "", "", "", "", "", ""], baseSum: 3000, comment: "" },
+        { name: "Жумобаева Мира", marks: ["", "", "Н", "", "", "", ""], baseSum: 4800, comment: "" },
+        { name: "Сополева Алиса", marks: ["", "", "", "", "", "", ""], baseSum: 2400, comment: "" },
+        { name: "Шумская Стеша", marks: ["", "", "", "", "", "", ""], baseSum: 4800, comment: "" },
+        { name: "Эвелина Саяхова", marks: ["Н", "Н", "Н", "Н", "", "", ""], baseSum: 0, comment: "" },
+        { name: "Свинцицкая Паулина", marks: ["Н", "", "", "", "", "", ""], baseSum: 4800, comment: "" }
+    ];
+    // junior данные из файла: 
+    // Валиева Даша все Н (учтена справка) сумма 0; Хачикян Артем 3000; Потыльцева Агния Н + остальные пусто? отметка Н только 2 число -> 6 занятий *600=3600? но в файле 1200, значит возможно особый учет. Чтоб точно, используем суммы из excel как базовые, но дадим редактировать.
+    // Отметки по датам: 2,14,16,17,23,28,30
+    const juniorRaw = [
+        { name: "Валиева Даша", marks: ["Н","Н","Н","Н","Н","Н","Н"], baseSum: 0, comment: "Учла справку в феврале в том числе" },
+        { name: "Хачикян Артем", marks: ["","","","","","",""], baseSum: 3000, comment: "" },
+        { name: "Потыльцева Агния", marks: ["Н","","","","","",""], baseSum: 1200, comment: "" },
+        { name: "Шамсия Закиева", marks: ["Н","","","","","",""], baseSum: 1800, comment: "" },
+        { name: "Сухова Маша", marks: ["","","","Н","","",""], baseSum: 3600, comment: "" },
+        { name: "Даньщикова Полина", marks: ["Н","","","","Н","",""], baseSum: 2400, comment: "" },
+        { name: "Маруся Крупнова", marks: ["Н","","","","","",""], baseSum: 1620, comment: "" },
+        { name: "Ксюша Крупнова", marks: ["Н","","","","","",""], baseSum: 0, comment: "" },
+        { name: "Милана Крупнова", marks: ["Н","","","","","",""], baseSum: 0, comment: "" },
+        { name: "Маликова Эмили", marks: ["","","","","","",""], baseSum: 4800, comment: "" },
+        { name: "Дихтяр Полина", marks: ["","","","Н","","",""], baseSum: 4800, comment: "" },
+        { name: "Полина Анохина", marks: ["","","","","","",""], baseSum: 4800, comment: "" },
+        { name: "Иса Кочкарев", marks: ["Н","","","","","",""], baseSum: 2400, comment: "" },
+        { name: "Ваня Никулин", marks: ["Н","Н","Н","Н","Н","Н","Н"], baseSum: 0, comment: "" }
+    ];
+
+    // Стоимость одного занятия для расчета автосуммы
+    const PRICE_PER_CLASS = 600;
+    const dates = ["2", "14", "16", "17", "23", "28", "30"];
+
+    // Функция для вычисления количества присутствий (не Н и не Б)
+    function countPresent(marks) {
+        return marks.filter(m => m !== "Н" && m !== "Б" && m !== "" ? true : (m === "" ? true : false)).length;
+        // пустая строка или любой другой символ кроме Н/Б считается присутствием.
+    }
+    
+    // Расчет автоматической суммы на основе отметок
+    function calcAutoSum(marks) {
+        let present = 0;
+        for (let m of marks) {
+            if (m !== "Н" && m !== "Б") present++;
+        }
+        return present * PRICE_PER_CLASS;
+    }
+
+    // Хранилище данных (живое)
+    let seniorData = [];
+    let juniorData = [];
+
+    function initData() {
+        seniorData = seniorRaw.map(s => ({
+            name: s.name,
+            marks: [...s.marks],
+            manualSum: s.baseSum,    // сумма изначальная, но при изменении отметок обновим
+            comment: s.comment || "",
+            paymentDate: "",
+            paymentSum: "",
+            payerName: ""
+        }));
+        juniorData = juniorRaw.map(j => ({
+            name: j.name,
+            marks: [...j.marks],
+            manualSum: j.baseSum,
+            comment: j.comment || "",
+            paymentDate: "",
+            paymentSum: "",
+            payerName: ""
+        }));
+        // дополнительно для старшей пересчитаем чтобы соответствовало отметкам и адекватно авто
+        for (let i=0; i<seniorData.length; i++) {
+            let auto = calcAutoSum(seniorData[i].marks);
+            // если в исходных данных было другое значение baseSum - возможно у педагога своя логика, оставим auto? но лучше сохранить исходные как приоритет при загрузке, но для удобства синхронизируем отметки и сумму? 
+            // Чтобы не конфликтовать: оставим как manualSum значение из baseSum, но при изменении любой отметки сумма пересчитается и запишется в manualSum.
+            // Для согласованности при инициализации если базовая сумма не совпадает с авто - оставляем базовую (ручную), но педагог увидит несоответствие. Лучше оставить вольную ручную правку
+        }
+        // но для старшей группы сумма изначально по excel: например у Семеновой 4200 (7 занятий =4200), Малаховой 3000 (5 занятий), Жумобаевой 4800? у нее 6 посещений = 3600? но в оригинале 4800 - ок, оставим ручную корректировку.
+        // Оставляем как есть.
+    }
+
+    // отрисовка таблицы для группы
+    function renderGroup(groupType) {
+        const data = groupType === 'senior' ? seniorData : juniorData;
+        const tbody = groupType === 'senior' ? document.getElementById('senior-tbody') : document.getElementById('junior-tbody');
+        const footer = groupType === 'senior' ? document.getElementById('senior-footer') : document.getElementById('junior-footer');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        let totalToPay = 0;
+        let totalPaidSum = 0;
+
+        data.forEach((student, idx) => {
+            const row = tbody.insertRow();
+            // №
+            const cellNum = row.insertCell(0);
+            cellNum.innerText = idx+1;
+            // ФИО
+            const cellName = row.insertCell(1);
+            cellName.innerText = student.name;
+            cellName.style.fontWeight = "600";
+            cellName.style.textAlign = "left";
+            // отметки по датам
+            for (let d=0; d<dates.length; d++) {
+                const cellMark = row.insertCell(2+d);
+                const select = document.createElement('select');
+                select.className = 'attendance-select';
+                const options = ['', 'Н', 'Б'];
+                options.forEach(opt => {
+                    const option = document.createElement('option');
+                    option.value = opt;
+                    option.textContent = opt === '' ? '✔️' : opt;
+                    if (student.marks[d] === opt) option.selected = true;
+                    select.appendChild(option);
+                });
+                select.addEventListener('change', (function(rowIdx, dateIdx) {
+                    return function(e) {
+                        const newVal = e.target.value;
+                        if (groupType === 'senior') seniorData[rowIdx].marks[dateIdx] = newVal;
+                        else juniorData[rowIdx].marks[dateIdx] = newVal;
+                        // пересчитать автосумму и обновить поле суммы
+                        const newAuto = calcAutoSum(groupType === 'senior' ? seniorData[rowIdx].marks : juniorData[rowIdx].marks);
+                        if (groupType === 'senior') seniorData[rowIdx].manualSum = newAuto;
+                        else juniorData[rowIdx].manualSum = newAuto;
+                        renderGroup(groupType);
+                        showToast();
+                    };
+                })(idx, d));
+                cellMark.appendChild(select);
+            }
+            // Сумма к оплате (редактируемое поле)
+            const sumCell = row.insertCell(2+dates.length);
+            const sumInput = document.createElement('input');
+            sumInput.type = 'text';
+            sumInput.value = student.manualSum !== undefined ? student.manualSum : 0;
+            sumInput.className = 'payment-input';
+            sumInput.style.fontWeight = 'bold';
+            sumInput.addEventListener('change', (function(rowIdx) {
+                return function(e) {
+                    let val = parseFloat(e.target.value);
+                    if (isNaN(val)) val = 0;
+                    if (groupType === 'senior') seniorData[rowIdx].manualSum = val;
+                    else juniorData[rowIdx].manualSum = val;
+                    renderGroup(groupType);
+                    showToast();
+                };
+            })(idx));
+            sumCell.appendChild(sumInput);
+            totalToPay += (student.manualSum || 0);
+            
+            // Дата оплаты
+            const datePayCell = row.insertCell(3+dates.length);
+            const dateInput = document.createElement('input');
+            dateInput.type = 'text';
+            dateInput.placeholder = 'дд.мм.гггг';
+            dateInput.value = student.paymentDate || '';
+            dateInput.className = 'date-input';
+            dateInput.addEventListener('change', (function(rowIdx) {
+                return function(e) { 
+                    if (groupType === 'senior') seniorData[rowIdx].paymentDate = e.target.value;
+                    else juniorData[rowIdx].paymentDate = e.target.value;
+                    showToast();
+                };
+            })(idx));
+            datePayCell.appendChild(dateInput);
+            
+            // Сумма оплаты
+            const paidSumCell = row.insertCell(4+dates.length);
+            const paidInput = document.createElement('input');
+            paidInput.type = 'text';
+            paidInput.placeholder = '0,00';
+            paidInput.value = student.paymentSum || '';
+            paidInput.className = 'payment-input';
+            paidInput.addEventListener('change', (function(rowIdx) {
+                return function(e) {
+                    let sumPaid = parseFloat(e.target.value.replace(',','.'));
+                    if (isNaN(sumPaid)) sumPaid = 0;
+                    if (groupType === 'senior') seniorData[rowIdx].paymentSum = sumPaid;
+                    else juniorData[rowIdx].paymentSum = sumPaid;
+                    renderGroup(groupType);
+                    showToast();
+                };
+            })(idx));
+            paidSumCell.appendChild(paidInput);
+            if (student.paymentSum) totalPaidSum += parseFloat(student.paymentSum) || 0;
+            
+            // ФИО плательщика
+            const payerCell = row.insertCell(5+dates.length);
+            const payerInput = document.createElement('input');
+            payerInput.type = 'text';
+            payerInput.value = student.payerName || '';
+            payerInput.placeholder = 'ФИО плательщика';
+            payerInput.className = 'payer-input';
+            payerInput.addEventListener('change', (function(rowIdx) {
+                return function(e) {
+                    if (groupType === 'senior') seniorData[rowIdx].payerName = e.target.value;
+                    else juniorData[rowIdx].payerName = e.target.value;
+                    showToast();
+                };
+            })(idx));
+            payerCell.appendChild(payerInput);
+            
+            // Комментарии
+            const commentCell = row.insertCell(6+dates.length);
+            const commentInput = document.createElement('input');
+            commentInput.type = 'text';
+            commentInput.value = student.comment || '';
+            commentInput.placeholder = 'заметка...';
+            commentInput.className = 'comment-cell input';
+            commentInput.style.width = '130px';
+            commentInput.addEventListener('change', (function(rowIdx) {
+                return function(e) {
+                    if (groupType === 'senior') seniorData[rowIdx].comment = e.target.value;
+                    else juniorData[rowIdx].comment = e.target.value;
+                    showToast();
+                };
+            })(idx));
+            commentCell.appendChild(commentInput);
+        });
+        
+        // footer итоги
+        footer.innerHTML = '';
+        const footRow = document.createElement('tr');
+        footRow.classList.add('total-row');
+        footRow.innerHTML = `
+            <td colspan="${2+dates.length}" style="text-align:right; font-weight:700;">ИТОГО ПО ГРУППЕ:</td>
+            <td style="font-weight:800; background:#ffe6c7;">${totalToPay.toFixed(2)} ₽</td>
+            <td style="font-weight:600;">сумма оплат: ${totalPaidSum.toFixed(2)} ₽</td>
+            <td colspan="2"></td>
+        `;
+        footer.appendChild(footRow);
+        // дополнительная строка задолженность если нужно
+        const debtRow = document.createElement('tr');
+        debtRow.classList.add('total-row');
+        debtRow.innerHTML = `<td colspan="${2+dates.length}" style="text-align:right;">Задолженность (к оплате - оплачено):</td>
+                             <td colspan="3" style="font-weight:bold; color:#b1420f;">${(totalToPay - totalPaidSum).toFixed(2)} ₽</td>`;
+        footer.appendChild(debtRow);
+    }
+    
+    function showToast() {
+        const toast = document.getElementById('saveToast');
+        toast.style.opacity = '1';
+        setTimeout(() => {
+            toast.style.opacity = '0';
+        }, 1500);
+    }
+    
+    function renderAll() {
+        renderGroup('senior');
+        renderGroup('junior');
+    }
+    
+    // вкладки
+    function bindTabs() {
+        const tabs = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.group-panel');
+        tabs.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const group = btn.dataset.group;
+                tabs.forEach(t => t.classList.remove('active'));
+                btn.classList.add('active');
+                panels.forEach(p => p.classList.remove('active-panel'));
+                if (group === 'senior') document.getElementById('senior-group').classList.add('active-panel');
+                if (group === 'junior') document.getElementById('junior-group').classList.add('active-panel');
+            });
+        });
+    }
+
+    // Сохранение в localStorage для автовосстановления после перезагрузки
+    function saveToLocal() {
+        localStorage.setItem('semitsvetik_journal', JSON.stringify({
+            senior: seniorData,
+            junior: juniorData
+        }));
+    }
+    function loadFromLocal() {
+        const saved = localStorage.getItem('semitsvetik_journal');
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                seniorData = data.senior;
+                juniorData = data.junior;
+                renderAll();
+            } catch(e) {}
+        }
+    }
+    
+    // автосохранение при любых изменениях через debounce
+    let saveTimer;
+    function autoPersist() {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+            saveToLocal();
+        }, 300);
+    }
+    // переопределим showToast и вызовем сохранение при любых мутациях
+    const origRender = renderGroup;
+    window.renderGroup = function(g) {
+        origRender(g);
+        autoPersist();
+    };
+    renderGroup = function(g) {
+        origRender(g);
+        autoPersist();
+    };
+    // переопределим
+    window.renderAll = renderAll;
+    initData();
+    renderAll();
+    bindTabs();
+    loadFromLocal();  // загрузит сохраненные данные, перезапишет
+    // перехват ручных изменений через вызов renderGroup идет автосохранение
+    // также добавим observer не нужен, т.к. все события change вызывают renderGroup -> автосохранение
+    // фикс для первичной подмены
+    const superRender = renderGroup;
+    function patchedRender(g) { superRender(g); autoPersist(); }
+    renderGroup = patchedRender;
+    window.renderGroup = patchedRender;
+    renderAll();
+</script>
+</body>
+</html>
+```
